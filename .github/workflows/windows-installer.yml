@@ -1,0 +1,36 @@
+name: Build مِنصّة Windows Installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [ android-client-platform ]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/windows-installer.yml"
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Install WiX Toolset
+        run: choco install wixtoolset --yes --no-progress
+      - name: Build desktop JAR
+        run: mvn -f desktop/pom.xml -DskipTests package
+      - name: Create Windows EXE installer
+        shell: pwsh
+        run: |
+          $jar = Get-ChildItem desktop/target -Filter "*shaded*.jar" | Select-Object -First 1
+          if (-not $jar) { $jar = Get-ChildItem desktop/target -Filter "*.jar" | Where-Object { $_.Name -notmatch "original" } | Select-Object -First 1 }
+          if (-not $jar) { throw "Runnable desktop JAR not found" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          jpackage --type exe --name Minassa --app-version 1.0.0 --input desktop/target --main-jar $jar.Name --main-class com.hussein.minassa.Main --dest dist --win-menu --win-shortcut --vendor "Minassa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minassa-windows-installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
