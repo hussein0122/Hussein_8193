@@ -100,6 +100,12 @@ public class ApiController {
   private String attemptOwner(UserResponse u,String attemptId){var a=db.query("SELECT student_id,status FROM exam_attempts WHERE id=?",(r,n)->new String[]{r.getString(1),r.getString(2)},attemptId);if(a.isEmpty()||!a.get(0)[0].equals(u.id()))throw new SecurityException("المحاولة غير متاحة لحسابك.");if(!a.get(0)[1].equals("IN_PROGRESS"))throw new IllegalStateException("المحاولة مغلقة.");return a.get(0)[0];}
   @PutMapping("/attempts/{id}/answers/{questionId}") public Map<String,String> answer(@RequestHeader(value="Authorization",required=false) String h,@PathVariable String id,@PathVariable String questionId,@Valid @RequestBody AnswerRequest req){
     var u=me(h);role(u,"STUDENT");attemptOwner(u,id);
+    Integer expired=db.queryForObject("SELECT CASE WHEN datetime(a.started_at,'+' || q.duration_minutes || ' minutes')<=CURRENT_TIMESTAMP THEN 1 ELSE 0 END FROM exam_attempts a JOIN quizzes q ON q.id=a.exam_id WHERE a.id=?",Integer.class,id);
+    if(expired!=null && expired==1){
+      Double finalScore=db.queryForObject("SELECT COALESCE(SUM(CASE WHEN o.is_correct=1 THEN q.points ELSE 0 END),0) FROM answers a JOIN options o ON o.id=a.option_id JOIN questions q ON q.id=a.question_id WHERE a.attempt_id=?",Double.class,id);
+      db.update("UPDATE exam_attempts SET status='SUBMITTED',score=?,submitted_at=CURRENT_TIMESTAMP WHERE id=?",finalScore,id);
+      throw new IllegalStateException("انتهى وقت الامتحان وتم إغلاق المحاولة.");
+    }
     Integer valid=db.queryForObject("SELECT COUNT(*) FROM options o JOIN questions q ON q.id=o.question_id JOIN exam_attempts a ON a.exam_id=q.quiz_id WHERE a.id=? AND q.id=? AND o.id=?",Integer.class,id,questionId,req.optionId());
     if(valid==null||valid==0)throw new IllegalArgumentException("الاختيار لا يتبع هذا السؤال.");
     db.update("INSERT INTO answers(id,attempt_id,question_id,option_id) VALUES(?,?,?,?) ON CONFLICT(attempt_id,question_id) DO UPDATE SET option_id=excluded.option_id",id(),id,questionId,req.optionId());
