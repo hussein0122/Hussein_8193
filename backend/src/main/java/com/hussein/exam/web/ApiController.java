@@ -92,7 +92,7 @@ public class ApiController {
     String aid=id();db.update("INSERT INTO exam_attempts(id,exam_id,student_id) VALUES(?,?,?)",aid,id,u.id());return attemptPayload(aid,u);
   }
   private Map<String,Object> attemptPayload(String aid,UserResponse u){
-    var attempt=db.queryForMap("SELECT a.id,a.status,a.strikes,q.title,q.duration_minutes FROM exam_attempts a JOIN quizzes q ON q.id=a.exam_id WHERE a.id=?",aid);
+    var attempt=db.queryForMap("SELECT a.id,a.status,a.strikes,q.title,q.duration_minutes,MAX(0,CAST((julianday(datetime(a.started_at, '+' || q.duration_minutes || ' minutes'))-julianday('now'))*86400 AS INTEGER)) remaining_seconds FROM exam_attempts a JOIN quizzes q ON q.id=a.exam_id WHERE a.id=?",aid);
     List<Map<String,Object>> questions=db.query("SELECT id,body,points,sort_order FROM questions WHERE quiz_id=(SELECT exam_id FROM exam_attempts WHERE id=?) ORDER BY sort_order",(r,n)->map("id",r.getString(1),"body",r.getString(2),"points",r.getDouble(3),"options",db.query("SELECT id,body FROM options WHERE question_id=? ORDER BY sort_order",(o,k)->map("id",o.getString(1),"body",o.getString(2)),r.getString(1))),aid);
     Map<String,String> answers=new HashMap<>();db.query("SELECT question_id,option_id FROM answers WHERE attempt_id=?",r->{answers.put(r.getString(1),r.getString(2));},aid);
     return map("attempt",attempt,"questions",questions,"answers",answers);
