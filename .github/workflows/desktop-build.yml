@@ -1,9 +1,9 @@
 name: Desktop and API build
 on:
   push:
-    branches: [main, desktop-java-swing-migration]
+    branches: [main, desktop-java-swing-migration, android-client-platform]
   pull_request:
-    branches: [main]
+    branches: [main, android-client-platform]
   workflow_dispatch:
 jobs:
   backend:
