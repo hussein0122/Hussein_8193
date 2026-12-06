@@ -16,26 +16,27 @@
 - Maven 3.9 أو أحدث
 - اتصال شبكي بين أجهزة المستخدم وخادم API
 
-## تشغيل محلي
-من جذر المشروع، شغّل الخادم:
-```bash
-cd backend
-mvn spring-boot:run
-```
-قبل أول تشغيل، اضبط بيانات المدير الأولية في متغيرات البيئة:
-- `ADMIN_EMAIL`
-- `ADMIN_PASSWORD` (12 حرفًا على الأقل)
+## تشغيل محلي على Windows
+أسهل طريقة هي تشغيل `run-local.bat` من المجلد الرئيسي. سيبني الـAPI وتطبيق Swing، يطلب بيانات المدير المحلي، ثم يشغّل Spring Boot على `localhost:8080` ويفتح تطبيق ويندوز. قاعدة SQLite تُنشأ في `data/minassa.db`.
 
-ثم افتح نافذة طرفية ثانية:
+المتطلبات: JDK 21 وMaven 3.9+. راجع `LOCAL-SETUP.md` للتفاصيل.
+
+يمكن التشغيل اليدوي أيضًا من جذر المشروع:
 ```bash
-cd desktop
-mvn clean package
-java -jar target/minassa-desktop-1.0.0.jar
+set ADMIN_EMAIL=admin@example.com
+set ADMIN_PASSWORD=ChangeThisLocalPassword123
+set DATABASE_URL=jdbc:sqlite:./data/minassa.db
+mvn -f backend/pom.xml spring-boot:run
+```
+وفي نافذة أخرى:
+```bash
+mvn -f desktop/pom.xml package
+java -jar desktop/target/minassa-desktop-1.0.0.jar
 ```
 
 لتغيير عنوان الخادم:
-- متغير البيئة `MINASSA_API_URL=https://your-api.example`
-- أو خيار JVM `-Dminassa.api=https://your-api.example`
+- متغير البيئة `MINASSA_API_URL=http://localhost:8080`
+- أو خيار JVM `-Dminassa.api=http://localhost:8080`
 
 ## النشر على Render
 ملف `render.yaml` يعرّف خدمة Starter مع قرص دائم لقاعدة SQLite. أدخل `ADMIN_EMAIL` و`ADMIN_PASSWORD` في إعدادات الخدمة قبل أول نشر. استخدم HTTPS فقط عند ربط تطبيقات الطلاب والمدرسين بالخادم.
