@@ -1,18 +1,20 @@
 services:
   - type: web
-    name: exam-platform-api
+    name: minassa-api
     runtime: docker
     rootDir: backend
-    plan: free
+    plan: starter
     healthCheckPath: /actuator/health
+    disk:
+      name: minassa-sqlite
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
-      - key: SPRING_PROFILES_ACTIVE
-        value: prod
       - key: PORT
         value: 8080
       - key: DATABASE_URL
+        value: jdbc:sqlite:/var/data/minassa.db
+      - key: ADMIN_EMAIL
         sync: false
-      - key: DATABASE_USERNAME
-        sync: false
-      - key: DATABASE_PASSWORD
+      - key: ADMIN_PASSWORD
         sync: false
