@@ -7,8 +7,10 @@ import java.time.Duration;
 import java.util.*;
 public final class ApiClient {
  private static final ObjectMapper JSON=new ObjectMapper();
- private final String baseUrl=System.getProperty("minassa.api",System.getenv().getOrDefault("MINASSA_API_URL","http://localhost:8080")).replaceAll("/+$","");
+ private final String baseUrl;
  private String token;
+ public ApiClient(){this(System.getProperty("minassa.api",System.getenv().getOrDefault("MINASSA_API_URL","http://localhost:8080")));}
+ public ApiClient(String url){if(url==null||url.isBlank())throw new IllegalArgumentException("أدخل رابط الخادم.");this.baseUrl=url.trim().replaceAll("/+$","");}
  public record User(String id,String fullName,String email,String role){}
  public record AuthResult(String token,User user){}
  public AuthResult login(String email,String password)throws Exception{return exchange("POST","/api/auth/login",Map.of("email",email,"password",password),AuthResult.class,false);}
