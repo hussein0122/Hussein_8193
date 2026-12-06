@@ -35,7 +35,7 @@ public class AuthService {
   public AuthResponse createSession(String id) {
     var u=db.queryForObject("SELECT id,full_name,email,role FROM users WHERE id=?",
       (rs,n)->new UserResponse(rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4)),id);
-    String token=UUID.randomUUID()+UUID.randomUUID();
+    String token=UUID.randomUUID().toString()+UUID.randomUUID().toString();
     db.update("INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)",token,id,System.currentTimeMillis()/1000+60L*60*24*14);
     return new AuthResponse(token,u);
   }
