@@ -4,8 +4,11 @@ spring:
   application:
     name: minassa-api
   datasource:
-    url: ${DATABASE_URL:jdbc:sqlite:./data/minassa.db}
+    url: ${DATABASE_URL:jdbc:sqlite:./minassa.db}
     driver-class-name: org.sqlite.JDBC
+  datasource:
+    hikari:
+      connection-init-sql: PRAGMA foreign_keys=ON
   sql:
     init:
       mode: always
