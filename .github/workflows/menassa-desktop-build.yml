@@ -1,0 +1,24 @@
+name: Menassa Desktop Build
+on:
+  push:
+    branches: ["desktop-menassa-glass"]
+  pull_request:
+    branches: ["main"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build API
+        run: mvn -B -f backend/pom.xml package
+      - name: Build Windows desktop JAR
+        run: mvn -B -f desktop/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menassa-desktop-jar
+          path: desktop/target/menassa-desktop-1.0.0.jar
